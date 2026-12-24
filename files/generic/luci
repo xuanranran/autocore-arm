@@ -666,8 +666,10 @@ const methods = {
 			const ubus = connect();
 			const devs = ubus.call('network.device', 'status');
 
-			if (!devs)
+			if (!devs) {
+				ubus.disconnect();
 				return false;
+			}
 
 			const dev_stats = {};
 
@@ -681,6 +683,8 @@ const methods = {
 				push(dev_stats, dev);
 				dev_stats[dev] = m;
 			}
+
+			ubus.disconnect();
 
 			return { result: dev_stats };
 		}
@@ -887,6 +891,8 @@ const methods = {
 
 			if (conn) {
 				let stat = conn.call("network.device", "status");
+				conn.disconnect();
+
 				if (type(stat) == "object") {
 					for (let ifname in stat) {
 						if (match(ifname, /^eth\d+$/) || match(ifname, /^usb\d+$/) || match(ifname, /^lan\d+$/) || ifname == "wan") {
